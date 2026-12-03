@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use sv_parser::{Locate, RefNode, parse_sv, unwrap_node};
+use sv_parser::{parse_sv, unwrap_node, Locate, RefNode};
 
 /// A module declaration found in a SystemVerilog source file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,32 +28,34 @@ pub fn parse_modules(path: impl AsRef<Path>) -> Result<Vec<ModuleDecl>, String> 
 
     let mut modules = Vec::new();
     for node in &syntax_tree {
-        let declaration = match node {
-            RefNode::ModuleDeclarationAnsi(x) => Some(x),
-            RefNode::ModuleDeclarationNonansi(x) => Some(x),
+        let module = match node {
+            RefNode::ModuleDeclarationAnsi(_) | RefNode::ModuleDeclarationNonansi(_) => {
+                unwrap_node!(node.clone(), ModuleIdentifier)
+            }
             _ => None,
         };
-        let Some(declaration) = declaration else {
+        let Some(module) = module else {
             continue;
         };
 
-        let Some(identifier_node) = unwrap_node!(declaration, ModuleIdentifier) else {
+        let Some(identifier_node) = unwrap_node!(module, SimpleIdentifier, EscapedIdentifier) else {
             continue;
         };
-        let identifier: Option<Locate> =
-            match unwrap_node!(identifier_node, SimpleIdentifier, EscapedIdentifier) {
-                Some(RefNode::SimpleIdentifier(x)) => Some(x.nodes.0.clone()),
-                Some(RefNode::EscapedIdentifier(x)) => Some(x.nodes.0.clone()),
-                _ => None,
-            };
+        let identifier: Option<Locate> = match identifier_node {
+            RefNode::SimpleIdentifier(identifier) => Some(identifier.nodes.0.clone()),
+            RefNode::EscapedIdentifier(identifier) => Some(identifier.nodes.0.clone()),
+            _ => None,
+        };
+        let Some(identifier) = identifier else {
+            continue;
+        };
 
-        if let Some(identifier) = identifier {
-            let name = syntax_tree
-                .get_str(&identifier)
-                .map_err(|error| format!("{error:?}"))?
-                .to_owned();
-            modules.push(ModuleDecl { name });
-        }
+        let Some(name) = syntax_tree.get_str(&identifier) else {
+            continue;
+        };
+        modules.push(ModuleDecl {
+            name: name.to_owned(),
+        });
     }
 
     Ok(modules)
