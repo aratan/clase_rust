@@ -1,3 +1,36 @@
-# Curso Programación en Rust (IFCD0136)
+# Open RTL Assurance & Reproducible Driver Generation
 
-ejercicios de clase de rust
+Local-first Rust toolkit for auditing Verilog/SystemVerilog RTL, producing evidence-backed findings, generating formal properties (SVA), and generating portable Rust `no_std` drivers.
+
+## Design principles
+
+- The Rust core works without external EDA tools or network access.
+- One RTL intermediate representation (IR) feeds static analysis, SVA generation, and driver generation.
+- Yosys, SymbiYosys, and Verilator are optional verification adapters, never runtime requirements.
+- Local LLM assistance is optional and cannot silently convert suggestions into verified findings.
+- Findings must include source locations and explainable evidence.
+
+## Repository layout
+
+- `crates/rtl-auditor`: library and CLI; the single owner of parsing, IR, analysis, and output contracts.
+- `docs/ARCHITECTURE.md`: initial architecture and implementation boundaries.
+
+## Status
+
+Bootstrap only. No RTL parser, static rules, SVA generator, or driver generator is claimed as implemented yet.
+
+## Development
+
+```sh
+cargo fmt --all -- --check
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+## Roadmap
+
+1. RTL parser and source-located intermediate representation.
+2. Deterministic static checks with evidence.
+3. SVA generation and optional formal-tool execution.
+4. Register-map extraction and Rust `no_std` driver generation.
+5. Integration fixtures and reproducible end-to-end validation.
