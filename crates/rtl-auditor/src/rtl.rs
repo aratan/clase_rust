@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use sv_parser::{parse_sv, unwrap_node, Locate, RefNode};
+use sv_parser::{Locate, RefNode, parse_sv, unwrap_node};
 
 /// A module declaration found in a SystemVerilog source file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -83,8 +83,12 @@ mod tests {
         assert_eq!(
             modules,
             vec![
-                ModuleDecl { name: "alpha".into() },
-                ModuleDecl { name: "beta".into() },
+                ModuleDecl {
+                    name: "alpha".into()
+                },
+                ModuleDecl {
+                    name: "beta".into()
+                },
             ]
         );
     }
