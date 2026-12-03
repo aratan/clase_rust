@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use sv_parser::{parse_sv, unwrap_node, Locate, RefNode};
+use sv_parser::{Locate, RefNode, parse_sv, unwrap_node};
 
 /// A module declaration found in a SystemVerilog source file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -38,7 +38,8 @@ pub fn parse_modules(path: impl AsRef<Path>) -> Result<Vec<ModuleDecl>, String> 
             continue;
         };
 
-        let Some(identifier_node) = unwrap_node!(module, SimpleIdentifier, EscapedIdentifier) else {
+        let Some(identifier_node) = unwrap_node!(module, SimpleIdentifier, EscapedIdentifier)
+        else {
             continue;
         };
         let identifier: Option<Locate> = match identifier_node {
