@@ -13,11 +13,13 @@ Local-first Rust toolkit for auditing Verilog/SystemVerilog RTL, producing evide
 ## Repository layout
 
 - `crates/rtl-auditor`: library and CLI; the single owner of parsing, IR, analysis, and output contracts.
-- `docs/ARCHITECTURE.md`: initial architecture and implementation boundaries.
+- `docs/ARCHITECTURE.md`: architecture and implementation boundaries.
 
 ## Status
 
-Bootstrap only. No RTL parser, static rules, SVA generator, or driver generator is claimed as implemented yet.
+- Workspace bootstrap, CLI, formatting, tests, and Clippy: implemented and CI-verified.
+- SystemVerilog parser adapter: initial ANSI/non-ANSI module extraction implemented; source-located IR lowering remains pending.
+- Static rules, SVA generation, and driver generation: not yet implemented.
 
 ## Development
 
@@ -29,7 +31,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 ## Roadmap
 
-1. RTL parser and source-located intermediate representation.
+1. Complete RTL parser adapter and source-located intermediate representation.
 2. Deterministic static checks with evidence.
 3. SVA generation and optional formal-tool execution.
 4. Register-map extraction and Rust `no_std` driver generation.

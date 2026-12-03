@@ -7,9 +7,14 @@ are optional adapters invoked only when explicitly requested.
 
 ## Pipeline
 
-`RTL source -> parser -> source-located RTL IR -> static analysis -> findings`
+`RTL source -> sv-parser -> source-located RTL IR -> static analysis -> findings`
 
-The same IR will later feed:
+The parser adapter uses the maintained Rust `sv-parser` crate for SystemVerilog
+grammar and preprocessing. It does not duplicate the HDL grammar. The first
+vertical slice extracts ANSI and non-ANSI module declarations; subsequent
+lowering will retain source locations from the parser's concrete syntax tree.
+
+The same IR will feed:
 
 - SVA property generation;
 - optional Yosys/SymbiYosys/Verilator verification adapters;
@@ -17,7 +22,8 @@ The same IR will later feed:
 
 ## Contracts
 
-- Parsing and static analysis must work offline and without external executables.
+- Parsing and static analysis must work offline after dependencies are cached
+  and without external EDA executables.
 - Findings carry file, line/column (when available), rule identifier, severity,
   explanation, and evidence.
 - Tool absence is reported as "not run", never as a successful verification.

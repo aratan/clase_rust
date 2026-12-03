@@ -6,6 +6,9 @@ edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
+[dependencies]
+sv-parser = "0.13.5"
+
 [lib]
 name = "rtl_auditor"
 path = "src/lib.rs"
